@@ -5,13 +5,12 @@ from contextlib import asynccontextmanager
 from uuid import UUID
 
 from sqlalchemy import text
+from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-
-from .settings import Settings
 
 _LOCK_OFFICE = text("SELECT id FROM offices WHERE id = :office_id FOR UPDATE")
 
@@ -22,11 +21,11 @@ class OfficeNotFoundError(LookupError):
 
 @asynccontextmanager
 async def database(
-    settings: Settings,
+    url: URL,
 ) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     """Own a session factory and dispose of its engine at shutdown."""
     engine = create_async_engine(
-        settings.postgres_url(),
+        url,
         isolation_level="READ COMMITTED",
         hide_parameters=True,
     )
