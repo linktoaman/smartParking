@@ -1,7 +1,8 @@
 # Smart Parking Slot
 
-This scaffold includes a React preview, a FastAPI liveness endpoint, and a
-PostgreSQL office directory. It does not include sign-in or parking operations.
+This project includes a React preview, a FastAPI liveness endpoint, and a
+PostgreSQL office directory protected by demo sign-in. It does not include
+production sign-in or parking operations.
 
 ## Setup
 
@@ -55,6 +56,42 @@ upstream, set `PARKING_API_PROXY_TARGET` when starting Vite.
 connection. It is a liveness check, not a database readiness check. Set
 `API_DOCS_ENABLED=true` to enable FastAPI's `/docs` and `/openapi.json` locally.
 
+## Isolated Demo Identity
+
+Provision a separate PostgreSQL instance with a `parking_demo` database. Give
+`parking_demo_reader` permission to read offices and `parking_demo_seeder`
+permission to read and insert offices. Do not provision these roles or grant
+them access in production. Migrate the demo database separately with its own
+migration role and `DATABASE_URL` using the migration steps above.
+
+Have the deployment platform set `DEPLOYMENT_ENV=demo` independently of the
+`APP_ENV=demo` feature switch. Inject `DEMO_EMPLOYEE_PASSWORD` and
+`DEMO_FACILITIES_PASSWORD` through the runtime secret mechanism. Use distinct
+randomly generated passwords of 16 to 1024 characters; do not reuse real
+employee credentials or commit secrets. The synthetic usernames are `employee`
+and `facilities`.
+
+Run `python -m demo.seed` from `backend/` with `DEMO_DATABASE_URL` for the
+seeder role. This idempotently inserts the Seattle, Denver, and Boston sample
+offices. Start the API with `DEMO_DATABASE_URL` for the reader role instead.
+Do not inject `DATABASE_URL` into either demo process. Only `sslmode` and
+`sslrootcert` are supported as query parameters on the demo URL.
+
+Serve browser requests under one HTTPS origin. Submit `username` and `password`
+as JSON to `POST /v1/session/demo`. `GET /v1/session` returns the verified
+`employee_id`, server-derived `capabilities` (`employee` and `facilities`), and
+`csrf_token`. The capabilities are for display; the API independently checks
+current eligibility and entitlement. `GET /v1/offices` returns a list of
+`{id, name, time_zone}` objects to eligible employees. Send `csrf_token` in the
+`X-CSRF-Token` header for `DELETE /v1/session`, which returns 204, revokes the
+server session, and clears the cookie. Protected requests without a valid
+session receive 401; an authenticated but unauthorized request receives 403.
+
+Use one API worker for the demo. Demo password hashes and one-hour sessions
+are held in process memory, so restart invalidates all sessions. Keep the demo
+access-controlled and rate-limit sign-in at ingress. Never log credentials,
+session cookies, or CSRF tokens.
+
 ## Built Preview And Deployment
 
 For a local build preview, start the API from `backend/` with
@@ -69,3 +106,10 @@ and a least-privilege runtime database role separate from the migration role.
 Remove the migration role's credentials from the runtime environment. The
 supported PostgreSQL major and remaining production gates are tracked in
 `docs/ard.md`.
+
+Have the deployment platform set `DEPLOYMENT_ENV=production` and set
+`APP_ENV=production` for the application. The production classification rejects
+an explicit `APP_ENV=demo` request even if demo secrets are supplied. The demo
+sign-in route is not registered and the seed command refuses to run. Protected
+APIs deny access until company authentication is implemented. Local defaults
+also disable demo identity and seeds.
