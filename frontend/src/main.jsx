@@ -1,16 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-
-function App() {
-  return (
-    <main>
-      <h1>Smart Parking Slot</h1>
-    </main>
-  );
-}
+import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <App {...globalThis.PARKING_UI_CONFIG} />
   </StrictMode>,
 );
