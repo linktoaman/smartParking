@@ -1,0 +1,122 @@
+{
+  "feature_id": "FEAT-000",
+  "records": {
+    "actors": [
+      {
+        "id": "demo-employee",
+        "label": "Demo employee",
+        "username": "employee",
+        "employee_id": "demo-employee",
+        "eligible": true,
+        "capabilities": { "employee": true, "facilities": false },
+        "credentials_source": "runtime secret injection"
+      },
+      {
+        "id": "demo-facilities",
+        "label": "Demo Facilities user",
+        "username": "facilities",
+        "employee_id": "demo-facilities",
+        "eligible": true,
+        "capabilities": { "employee": true, "facilities": true },
+        "credentials_source": "runtime secret injection"
+      },
+      {
+        "id": "signed-out-visitor",
+        "label": "Signed-out visitor",
+        "session": "none"
+      }
+    ],
+    "offices": [
+      {
+        "id": "a8c91e26-af00-4356-9cad-cd78af400955",
+        "name": "Boston · Seaport Office",
+        "time_zone": "America/New_York"
+      },
+      {
+        "id": "4c6e5e52-0afa-4866-8583-ecac50c74b1b",
+        "name": "Denver · Union Office",
+        "time_zone": "America/Denver"
+      },
+      {
+        "id": "2e30c1a9-ba81-4a22-a430-e69414c7440c",
+        "name": "Seattle · Harbor Office",
+        "time_zone": "America/Los_Angeles"
+      }
+    ],
+    "environments": [
+      {
+        "id": "isolated-demo",
+        "label": "Isolated demo",
+        "deployment_env": "demo",
+        "app_env": "demo",
+        "frontend_mode": "demo",
+        "frontend_demo_enabled": true,
+        "database_setup": "Migrate and seed a disposable parking_demo database. Use separate seeder and API reader roles. Serve the browser and API under one HTTPS origin. Use a fresh browser context for each scenario."
+      },
+      {
+        "id": "eligibility-demo",
+        "label": "Separate eligibility test deployment",
+        "base_environment_id": "isolated-demo",
+        "actor_id": "demo-facilities",
+        "eligible_after_sign_in": false,
+        "identity_setup": "Start a fresh test-only API instance. After sign-in, change the Facilities user's current eligibility through the test identity authority while keeping the existing session. Discard the instance after the check."
+      },
+      {
+        "id": "production",
+        "label": "Production with demo settings absent",
+        "deployment_env": "production",
+        "app_env": "production",
+        "frontend_mode": "production",
+        "frontend_demo_enabled": false,
+        "demo_inputs": "absent"
+      },
+      {
+        "id": "production-demo-request",
+        "label": "Production-classified deployment requesting demo mode",
+        "deployment_env": "production",
+        "app_env": "demo",
+        "demo_inputs": "Inject the otherwise valid isolated demo inputs for each process. Never supply live production data or credentials."
+      }
+    ],
+    "viewports": [
+      {
+        "id": "narrow",
+        "width": 320,
+        "height": 800,
+        "color_scheme": "light"
+      },
+      {
+        "id": "wide",
+        "width": 1280,
+        "height": 900,
+        "color_scheme": "light"
+      }
+    ]
+  },
+  "scenarios": {
+    "FAC-001": {
+      "actor_ids": ["demo-employee"],
+      "environment_ids": ["isolated-demo"],
+      "office_ids": [
+        "a8c91e26-af00-4356-9cad-cd78af400955",
+        "4c6e5e52-0afa-4866-8583-ecac50c74b1b",
+        "2e30c1a9-ba81-4a22-a430-e69414c7440c"
+      ],
+      "selected_office_id": "4c6e5e52-0afa-4866-8583-ecac50c74b1b"
+    },
+    "FAC-002": {
+      "actor_ids": ["demo-employee", "demo-facilities", "signed-out-visitor"],
+      "environment_ids": [
+        "isolated-demo",
+        "eligibility-demo",
+        "production",
+        "production-demo-request"
+      ]
+    },
+    "FAC-003": {
+      "actor_ids": ["demo-employee"],
+      "environment_ids": ["isolated-demo"],
+      "viewport_ids": ["narrow", "wide"]
+    }
+  }
+}
