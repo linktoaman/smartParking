@@ -92,6 +92,10 @@ are held in process memory, so restart invalidates all sessions. Keep the demo
 access-controlled and rate-limit sign-in at ingress. Never log credentials,
 session cookies, or CSRF tokens.
 
+Set `VITE_PARKING_DEMO=true` for the isolated demo frontend. To build demo
+assets, run `npm run build -- --mode demo` from `frontend/` with that setting.
+Production-mode builds do not display the demo form.
+
 ## Built Preview And Deployment
 
 For a local build preview, start the API from `backend/` with
@@ -113,3 +117,7 @@ an explicit `APP_ENV=demo` request even if demo secrets are supplied. The demo
 sign-in route is not registered and the seed command refuses to run. Protected
 APIs deny access until company authentication is implemented. Local defaults
 also disable demo identity and seeds.
+
+Once an approved company identity adapter is available, set
+`VITE_PARKING_COMPANY_SIGN_IN_PATH` to its same-origin entry path when building
+the frontend. Until then the sign-in view shows no company sign-in action.

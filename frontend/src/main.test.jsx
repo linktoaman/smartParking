@@ -27,7 +27,7 @@ test('mounts the parking heading at the frontend entry point', () => {
     });
 
     expect(createRoot).toHaveBeenCalledWith(container);
-    expect(container.querySelector('main h1')?.textContent).toBe('Smart Parking Slot');
+    expect(container.querySelector('main h1')?.textContent).toBe('Office Parking');
   } finally {
     act(() => {
       createRoot.mock.results[0]?.value.unmount();
