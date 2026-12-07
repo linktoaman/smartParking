@@ -1,0 +1,45 @@
+{
+  "name": "smart-parking-slot-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.0.0",
+    "@babel/plugin-transform-modules-commonjs": "^7.0.0",
+    "@babel/preset-react": "^7.0.0",
+    "@eslint/js": "^10.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "babel-jest": "^30.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^16.0.0",
+    "jest": "^30.0.0",
+    "jest-environment-jsdom": "^30.0.0",
+    "vite": "^7.0.0"
+  },
+  "jest": {
+    "collectCoverageFrom": ["src/**/*.{js,jsx}"],
+    "testEnvironment": "jsdom",
+    "transform": {
+      "^.+\\.[jt]sx?$": [
+        "babel-jest",
+        {
+          "plugins": ["@babel/plugin-transform-modules-commonjs"],
+          "presets": [["@babel/preset-react", { "runtime": "automatic" }]]
+        }
+      ]
+    }
+  }
+}
